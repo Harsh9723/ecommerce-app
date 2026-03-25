@@ -68,7 +68,7 @@ const CheckoutPage: React.FC = () => {
               key={item.id}
               className="flex flex-col sm:flex-row items-center gap-6 p-4 bg-white rounded-xl border border-gray-100 shadow-sm"
             >
-              <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100 border border-gray-200">
+              <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100 border border-gray-200">
                 <img
                   src={item.thumbnail}
                   alt={item.title}

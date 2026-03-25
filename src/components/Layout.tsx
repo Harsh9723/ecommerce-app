@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { logout } from '../features/authSlice';
-import { ShoppingCart, User, LogOut, Package } from 'lucide-react';
+import { ShoppingCart, User, LogOut, ShoppingBasket, UserCircle } from 'lucide-react';
 
 const Layout: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -22,8 +22,8 @@ const Layout: React.FC = () => {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-8">
               <Link to="/" className="flex items-center gap-2 font-bold text-2xl text-blue-600">
-                <Package className="h-8 w-8" />
-                <span>ShopSwift</span>
+                <ShoppingBasket  className="h-8 w-8" />
+                <span>EasyShop</span>
               </Link>
               <nav className="hidden md:flex gap-6">
                 <Link to="/" className="text-gray-600 hover:text-blue-600 font-medium">
@@ -36,11 +36,17 @@ const Layout: React.FC = () => {
               {isAuthenticated ? (
                 <>
                   <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                    <img
-                      src={user?.image || 'https://via.placeholder.com/32'}
-                      alt={user?.firstName}
-                      className="h-8 w-8 rounded-full border border-gray-200"
-                    />
+                    {user?.image ? (
+                      <img
+                        src={user.image}
+                        alt={user.firstName || ''}
+                        className="h-8 w-8 rounded-full border border-gray-200 object-cover"
+                      />
+                    ) : (
+                      <div className="h-8 w-8 rounded-full border border-gray-200 flex items-center justify-center bg-gray-100">
+                        <UserCircle className="h-6 w-6 text-gray-400" />
+                      </div>
+                    )}
                     <span className="hidden sm:inline">Hi, {user?.firstName}</span>
                   </div>
                   <button
@@ -83,7 +89,7 @@ const Layout: React.FC = () => {
 
       <footer className="bg-white border-t py-8">
         <div className="mx-auto max-w-7xl px-4 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} ShopSwift E-commerce. Built with React & Redux.
+          © {new Date().getFullYear()} EasyShop.
         </div>
       </footer>
     </div>

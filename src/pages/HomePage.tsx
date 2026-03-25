@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import {
   fetchProductsStart,
@@ -10,13 +10,24 @@ import {
 } from '../features/productSlice';
 import { productService } from '../services/productService';
 import ProductCard from '../components/ProductCard';
-import { Filter, ChevronLeft, ChevronRight, Search, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Loader2 } from 'lucide-react';
 
 const HomePage: React.FC = () => {
   const dispatch = useAppDispatch();
   const { items, categories, selectedCategory, skip, limit, total, loading, error } =
     useAppSelector((state) => state.products);
   const [searchTerm, setSearchTerm] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 200;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth',
+      });
+    }
+  };
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -62,31 +73,49 @@ const HomePage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Filters and Search */}
-      <div className="flex flex-col md:flex-row gap-4 mb-8 items-center justify-between">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 w-full md:w-auto">
+      <div className="flex flex-col md:flex-row gap-6 mb-8 items-center justify-between">
+        <div className="relative flex items-center group w-full flex-1 max-w-4xl">
           <button
-            onClick={() => handleCategoryChange(null)}
-            className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-              selectedCategory === null
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-            }`}
+            onClick={() => scroll('left')}
+            className="absolute -left-4 z-10 p-1 rounded-full bg-white shadow-md border border-gray-100 text-gray-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block"
           >
-            All Products
+            <ChevronLeft className="h-5 w-5 cursor-pointer" />
           </button>
-          {categories.slice(0, 8).map((category) => (
+
+          <div
+            ref={scrollRef}
+            className="flex items-center gap-2 overflow-x-auto pb-1 w-full no-scrollbar"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          >
             <button
-              key={category}
-              onClick={() => handleCategoryChange(category)}
-              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors capitalize ${
-                selectedCategory === category
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-              }`}
+              onClick={() => handleCategoryChange(null)}
+              className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${selectedCategory === null
+                ? 'bg-blue-600 text-white shadow-md shadow-blue-100'
+                : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                }`}
             >
-              {category.replace('-', ' ')}
+              All Products
             </button>
-          ))}
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => handleCategoryChange(category)}
+                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors capitalize ${selectedCategory === category
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-100'
+                  : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                  }`}
+              >
+                {category.replace('-', ' ')}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => scroll('right')}
+            className="absolute -right-4 z-10 p-1 rounded-full bg-white shadow-md border border-gray-100 text-gray-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block"
+          >
+            <ChevronRight className="h-5 w-5 cursor-pointer" />
+          </button>
         </div>
 
         <div className="relative w-full md:w-72">
@@ -94,7 +123,7 @@ const HomePage: React.FC = () => {
           <input
             type="text"
             placeholder="Search products..."
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm text-gray-800"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -131,11 +160,11 @@ const HomePage: React.FC = () => {
               <button
                 disabled={currentPage === 1}
                 onClick={() => handlePageChange(currentPage - 1)}
-                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 transition-colors text-gray-600"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5 cursor-pointer" />
               </button>
-              
+
               <div className="flex items-center gap-1">
                 {[...Array(Math.min(5, totalPages))].map((_, i) => {
                   let pageNum = currentPage;
@@ -149,11 +178,10 @@ const HomePage: React.FC = () => {
                     <button
                       key={pageNum}
                       onClick={() => handlePageChange(pageNum)}
-                      className={`h-10 w-10 rounded-lg text-sm font-bold transition-colors ${
-                        currentPage === pageNum
-                          ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
-                          : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-                      }`}
+                      className={`h-10 w-10 rounded-lg text-sm font-bold transition-colors ${currentPage === pageNum
+                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
+                        : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                        }`}
                     >
                       {pageNum}
                     </button>
@@ -164,9 +192,9 @@ const HomePage: React.FC = () => {
               <button
                 disabled={currentPage === totalPages}
                 onClick={() => handlePageChange(currentPage + 1)}
-                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 transition-colors text-gray-600"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-5 w-5 cursor-pointer" />
               </button>
             </div>
           )}

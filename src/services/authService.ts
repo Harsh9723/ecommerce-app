@@ -1,13 +1,13 @@
 import api from './api';
 import type { User } from '../types';
 
-interface LoginResponse extends User {
-  token: string;
+interface ILogin extends User {
+  accessToken: string;
 }
 
 export const authService = {
-  login: async (username: string, password: string): Promise<LoginResponse> => {
-    const response = await api.post<LoginResponse>('/auth/login', {
+  login: async (username: string, password: string): Promise<ILogin> => {
+    const response = await api.post<ILogin>('/auth/login', {
       username,
       password,
       expiresInMins: 60, // optional
